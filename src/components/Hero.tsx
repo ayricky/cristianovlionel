@@ -21,6 +21,7 @@ export function Hero() {
   const here = useRef(true)
   /** Set when a press finishes the erase. That press still ends in a click, which must not undo it. */
   const spent = useRef(false)
+  const holding = useRef(false)
   const line = useMemo(() => ({ r: eraseTimeline('ronaldo'), m: eraseTimeline('messi') }), [])
 
   useEffect(() => {
@@ -51,12 +52,14 @@ export function Hero() {
   const hold = (e?: React.PointerEvent) => {
     if (e) { try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* pointer already gone */ } }
     navigator.vibrate?.(12)
+    holding.current = true
     tween.current?.kill()
     stage.field?.setPulse(0.5)
     tween.current = gsap.to(prog.current, { v: 1, duration: calm() ? 0.01 : (1 - prog.current.v) * 5.5, ease: 'none', onUpdate: apply, onComplete: () => { spent.current = true; stage.field?.setPulse(0); stage.field?.shock(viewW() / 2, innerHeight * 0.42); sound.hit(); sound.roar(); navigator.vibrate?.([30, 40, 60]) } })
   }
-  const release = () => { tween.current?.kill(); stage.field?.setPulse(0) }
-  const reset = () => { tween.current?.kill(); tween.current = gsap.to(prog.current, { v: 0, duration: calm() ? 0.01 : 0.9, ease: 'power2.inOut', onUpdate: apply }) }
+  // Enter clicks "Put them back" on the way down, so its keyup lands here and must not stop the goals coming back.
+  const release = () => { if (!holding.current) return; holding.current = false; tween.current?.kill(); stage.field?.setPulse(0) }
+  const reset = () => { holding.current = false; tween.current?.kill(); tween.current = gsap.to(prog.current, { v: 0, duration: calm() ? 0.01 : 0.9, ease: 'power2.inOut', onUpdate: apply }) }
   const fresh = () => { spent.current = false }
   const letGo = () => { setTimeout(fresh, 300) }
   const onKey = (e: React.KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hold() } }

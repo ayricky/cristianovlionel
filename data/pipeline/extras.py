@@ -123,10 +123,10 @@ def advanced(p, ms):
     return dict(per90=per90, penWon=career_row('detailed-stats_penalties-won.json', cap, 'penWon'), fkAttempts=career_row('detailed-stats_free-kicks.json', cap, 'freeKickAttempts'),
                 ucl=dict(goals=sum(m['goals'] for m in u), assists=sum(m['assists'] for m in u), koAssists=sum(m['assists'] for m in ko), koGoals=sum(m['goals'] for m in ko)))
 
-# One keeper under several spellings, and two goals logged against the manager instead of the keeper.
+# One keeper under several spellings, and goals logged against a manager or Ronaldo's own team-mate instead of the keeper.
 KEEPER = {
     'Mshari Sanyoor': 'Meshary Sanyor', 'Munir': 'Munir Mohamedi', 'Monir El Kajoui': 'Munir Mohamedi',
-    "Martin O'Neill": 'Scott Carson', 'Gary Megson': 'Ali Al-Habsi',
+    "Martin O'Neill": 'Scott Carson', 'Gary Megson': 'Ali Al-Habsi', 'Jerzy Dudek': 'Esteban', 'Raghid Najjar': 'Jacob Rinne',
 }
 
 def keepers(p, ms):
