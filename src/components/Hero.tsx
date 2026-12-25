@@ -18,16 +18,21 @@ export function Hero() {
   const root = useRef<HTMLElement>(null)
   const prog = useRef({ v: 0 })
   const tween = useRef<gsap.core.Tween | null>(null)
+  const here = useRef(true)
+  /** Set when a press finishes the erase. That press still ends in a click, which must not undo it. */
+  const spent = useRef(false)
+  const holding = useRef(false)
   const line = useMemo(() => ({ r: eraseTimeline('ronaldo'), m: eraseTimeline('messi') }), [])
 
   useEffect(() => {
     let dead = false, cleanup = () => {}
-    document.fonts.load('900 200px "Anybody Variable"').then(() => {
+    document.fonts.load('900 200px "Anybody Variable"').catch(() => { /* the digits fall back to another font */ }).then(() => {
       if (dead) return
       setReady(true)
       const st = ScrollTrigger.create({
         trigger: root.current, start: 'top top', end: 'bottom 45%',
-        onLeave: () => stage.leave('hero'), onEnterBack: () => stage.enter('hero', make, 1.6),
+        onLeave: () => { here.current = false; erase(); stage.leave('hero') },
+        onEnterBack: () => { here.current = true; erase(); stage.enter('hero', make, 1.6) },
       })
       stage.enter('hero', make, 2.2)
       setTimeout(() => stage.field?.shock(viewW() / 2, innerHeight * 0.42), 1900)
@@ -37,20 +42,26 @@ export function Hero() {
     return () => { dead = true; cleanup(); stage.leave('hero') }
   }, [])
 
-  const apply = () => {
-    stage.field?.setErase('ronaldo', prog.current.v)
-    stage.field?.setErase('messi', prog.current.v)
-    setValue(prog.current.v)
+  /** Later chapters draw with the same lights, so the erase only applies while the hero is on screen. */
+  const erase = () => {
+    const v = here.current ? prog.current.v : 0
+    stage.field?.setErase('ronaldo', v)
+    stage.field?.setErase('messi', v)
   }
+  const apply = () => { erase(); setValue(prog.current.v) }
   const hold = (e?: React.PointerEvent) => {
     if (e) { try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* pointer already gone */ } }
     navigator.vibrate?.(12)
+    holding.current = true
     tween.current?.kill()
     stage.field?.setPulse(0.5)
-    tween.current = gsap.to(prog.current, { v: 1, duration: calm() ? 0.01 : (1 - prog.current.v) * 5.5, ease: 'none', onUpdate: apply, onComplete: () => { stage.field?.setPulse(0); stage.field?.shock(viewW() / 2, innerHeight * 0.42); sound.hit(); sound.roar(); navigator.vibrate?.([30, 40, 60]) } })
+    tween.current = gsap.to(prog.current, { v: 1, duration: calm() ? 0.01 : (1 - prog.current.v) * 5.5, ease: 'none', onUpdate: apply, onComplete: () => { spent.current = true; stage.field?.setPulse(0); stage.field?.shock(viewW() / 2, innerHeight * 0.42); sound.hit(); sound.roar(); navigator.vibrate?.([30, 40, 60]) } })
   }
-  const release = () => { tween.current?.kill(); stage.field?.setPulse(0) }
-  const reset = () => { tween.current?.kill(); tween.current = gsap.to(prog.current, { v: 0, duration: calm() ? 0.01 : 0.9, ease: 'power2.inOut', onUpdate: apply }) }
+  // Enter clicks "Put them back" on the way down, so its keyup lands here and must not stop the goals coming back.
+  const release = () => { if (!holding.current) return; holding.current = false; tween.current?.kill(); stage.field?.setPulse(0) }
+  const reset = () => { holding.current = false; tween.current?.kill(); tween.current = gsap.to(prog.current, { v: 0, duration: calm() ? 0.01 : 0.9, ease: 'power2.inOut', onUpdate: apply }) }
+  const fresh = () => { spent.current = false }
+  const letGo = () => { setTimeout(fresh, 300) }
   const onKey = (e: React.KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hold() } }
 
   const at = (l: typeof line.r) => (value > 0 ? l[Math.min(l.length - 1, Math.floor(value * l.length))] : { flips: 0, wins: 0, points: 0, trophies: 0, iso: '' })
@@ -74,7 +85,7 @@ export function Hero() {
           ))}
         </dl>
         {done
-          ? <button className="hold" onClick={reset}>Put them back</button>
+          ? <button className="hold" onClick={() => { if (!spent.current) reset() }} onPointerDown={fresh} onPointerUp={letGo} onPointerCancel={letGo} onKeyDown={(e) => { if (!e.repeat) fresh() }} onKeyUp={letGo}>Put them back</button>
           : <button className="hold" disabled={!ready} onPointerDown={hold} onPointerUp={release} onPointerCancel={release} onKeyDown={onKey} onKeyUp={release} onContextMenu={(e) => e.preventDefault()}>
               <span className="fill" style={{ transform: `scaleX(${value})` }} /><span className="txt">Hold to erase</span>
             </button>}

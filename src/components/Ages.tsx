@@ -3,7 +3,7 @@ import { Count, useInView } from './Bits'
 import { Claim } from './Claim'
 
 const r = P('ronaldo'), m = P('messi')
-const X0 = 17, X1 = 42, W = 1000, H = 440
+const X0 = 17, X1 = 42, W = 1000, H = 440, TOP = 52
 const x = (a: number) => ((a - X0) / (X1 - X0)) * W
 const y = (g: number) => H - (g / 1000) * H
 const series = (w: Who) => P(w).ageSeries as [number, number][]
@@ -15,7 +15,7 @@ function Race() {
   const rx = end('ronaldo'), mx = end('messi')
   return (
     <div ref={ref} className={`race-line ${on ? 'in' : ''}`}>
-      <svg viewBox={`0 0 ${W} ${H + 30}`} role="img" aria-label="Career goals by age for both players">
+      <svg viewBox={`0 ${-TOP} ${W} ${TOP + H + 30}`} role="img" aria-label="Career goals by age for both players">
         <line x1={x(30)} x2={x(30)} y1="0" y2={H} className="thirty" />
         <text x={x(30) - 10} y="24" textAnchor="end" className="gt">Age 30</text>
         <path pathLength={1} d={path('messi')} className="ln m" />

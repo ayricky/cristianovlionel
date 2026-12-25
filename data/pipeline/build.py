@@ -37,7 +37,7 @@ TROPHY = {
   ('Leagues Cup','2023-2024','Inter Miami'),('Campeones Cup','2026-2027','Inter Miami'),('MLS Cup','2025-2026','Inter Miami'),
  ],
 }
-# Group-stage exits worked out by hand from the published tables; see data/METHOD.md
+# Group-stage exits worked out by hand from the published tables; each string holds the working
 GROUP_OVERRIDE = {
  'goals': {
   ('ronaldo','UEFA European Championships','2015-2016'): 'Group F: 3-3 v Hungary becomes 1-3. Portugal finish on 2 points, and every third-placed team that qualified had at least 3.',
@@ -299,7 +299,7 @@ def by_comp(ms):
     return {k: dict(v) for k, v in sorted(c.items(), key=lambda x: -x[1]['goals'])}
 
 def vs_top(ms):
-    x = [m for m in ms if str(m.get('opponentLeaguePosition') or '') in ('1', '2', '3') and m['competition'] in ('La Liga', 'Premier League', 'Serie A', 'Ligue 1')]
+    x = [m for m in ms if str(m.get('opponentLeaguePosition') or '') in ('1', '2', '3') and m['competition'] in ('La Liga', 'Premier League', 'Serie A', 'Ligue 1', 'Primeira Liga')]
     return dict(apps=len(x), goals=sum(m['goals'] for m in x), assists=sum(m['assists'] for m in x), pens=sum(m['pens'] for m in x))
 
 def compact(ms):

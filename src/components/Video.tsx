@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, calm } from '../lib/motion'
+import { lockScroll } from '../lib/scroll'
+import { sound } from '../lib/sound'
 import { CLIPS, type Clip, type ClipKey } from '../lib/videos'
 
 let open: (c: Clip) => void = () => {}
@@ -24,28 +26,32 @@ export function Video({ clip, wide }: { clip: ClipKey; wide?: boolean }) {
 
 export function VideoHost() {
   const [clip, setClip] = useState<Clip | null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   useEffect(() => { open = setClip }, [])
   useEffect(() => {
     if (!clip) return
+    dialog.current?.showModal()
     close.current?.focus()
-    if (!calm()) gsap.from(box.current, { scale: 0.86, skewX: -6, autoAlpha: 0, duration: 0.45, ease: 'expo.out' })
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setClip(null) }
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    lockScroll(true)
+    sound.duck(true)
+    if (!calm()) gsap.from(box.current, { scale: 0.86, skewX: -6, opacity: 0, duration: 0.45, ease: 'expo.out' })
+    return () => { sound.duck(false); lockScroll(false) }
   }, [clip])
   if (!clip) return null
+  // Closing the dialog itself puts focus back on the card that opened it.
+  const shut = () => dialog.current?.close()
   return (
-    <div className="v-host" role="dialog" aria-modal="true" aria-label={clip.title} onClick={() => setClip(null)}>
+    <dialog className="v-host" ref={dialog} aria-label={clip.title} onClose={() => setClip(null)} onClick={shut}>
       <div className="v-box" ref={box} onClick={(e) => e.stopPropagation()}>
         <iframe src={`https://www.youtube-nocookie.com/embed/${clip.id}?autoplay=1&rel=0`} title={clip.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         <div className="v-bar">
           <span>{clip.title}, {clip.channel}</span>
           <a href={watchUrl(clip.id)} target="_blank" rel="noreferrer">Watch on YouTube</a>
-          <button ref={close} onClick={() => setClip(null)}>Close</button>
+          <button ref={close} onClick={shut}>Close</button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

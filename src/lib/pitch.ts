@@ -111,10 +111,10 @@ export class Pitch {
   setType(v: [number, number, number, number]) { this.uni.uType.value.set(...v) }
   get visible() { return this.uni.uAlpha.value > 0.004 }
 
-  /** 0 overhead, 1 from the penalty spot end, 2 low behind the goal, 3 low from the left wing */
+  /** 0 overhead, 1 from the penalty spot end, 2 low behind the goal, 3 high from the left wing, back far enough for every long shot */
   private cam(o: number) {
     const k: [number, number, number, number, number, number][] = [
-      [0, 52, 21, 0, 0, 19], [0, 21, 39, 0, 0, 10], [0, 5.5, -10, 0, 1.2, 17], [-30, 8, 16, 0, 1, 10],
+      [0, 52, 21, 0, 0, 19], [0, 21, 39, 0, 0, 10], [0, 5.5, -10, 0, 1.2, 17], [-46, 18, 24, 0, 0, 18],
     ]
     const i = Math.min(k.length - 2, Math.floor(o)), f = Math.min(1, o - i), e = f * f * (3 - 2 * f)
     const pull = this.aspect < 1 ? 1 + (1 - this.aspect) * 1.25 : 1

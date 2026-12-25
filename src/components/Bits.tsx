@@ -16,7 +16,8 @@ export function Count({ to, decimals = 0, suffix = '', className }: { to: number
   }, [])
   const chars = text.split('')
   return (
-    <span ref={el} className={`odo ${className ?? ''}`} aria-label={text}>
+    <span ref={el} className={`odo ${className ?? ''}`}>
+      <span className="sr">{text}</span>
       {chars.map((c, i) => {
         const k = chars.length - i
         if (!/[0-9]/.test(c)) return <span key={k} className="odo-c" aria-hidden>{c}</span>
