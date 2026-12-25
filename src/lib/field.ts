@@ -198,9 +198,11 @@ export class GoalField {
     if (!s) return -1
     const off = s.anchored ? this.scrollY - this.anchorY : 0
     let best = -1, bd = radius * radius
-    const e = this.pitch.vp.elements
+    const e = this.pitch.vp.elements, u = this.mat.uniforms, order = this.geo.getAttribute('aOrder').array
     for (let i = 0; i < this.n; i++) {
       if (s.alpha[i] < 0.3) continue
+      // Same sum as the shader: past halfway through its fall the light is gone.
+      if (((i < this.n - this.nM ? u.uEraseR : u.uEraseM).value * 1.04 - order[i]) * 26 > 0.5) continue
       let px = s.pos[i * 2], py = s.pos[i * 2 + 1] - off
       if (s.world) {
         const a = s.world[i * 3], b = s.world[i * 3 + 1], c = s.world[i * 3 + 2]

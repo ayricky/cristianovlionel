@@ -39,9 +39,11 @@ export function GoalTip() {
       const i = f.pick(e.clientX, e.clientY, 24)
       if (i >= 0) show(i, e)
     }
+    const clear = () => { last.current = -1; setTip(null) }
+    addEventListener('scroll', clear, { passive: true })
     addEventListener('pointermove', move, { passive: true })
     addEventListener('pointerdown', tap, { passive: true })
-    return () => { removeEventListener('pointermove', move); removeEventListener('pointerdown', tap) }
+    return () => { clearTimeout(hide); removeEventListener('scroll', clear); removeEventListener('pointermove', move); removeEventListener('pointerdown', tap) }
   }, [])
   if (!tip) return null
   return <div className={`goal-tip ${tip.html.who}`} style={{ left: Math.max(8, Math.min(tip.x + 14, innerWidth - 256)), top: Math.min(tip.y + 16, innerHeight - 96) }}><b>{tip.html.head}</b>{tip.html.body}</div>

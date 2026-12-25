@@ -50,7 +50,7 @@ function OneWall({ who, sweep }: { who: Who; sweep: { e: number } }) {
   return (
     <figure className="wall">
       <figcaption className="wall-big"><b className={who === 'ronaldo' ? 'r' : 'm'}>{s.flips}</b><span>of {rows.length.toLocaleString('en-GB')} matches</span></figcaption>
-      <canvas ref={cv} className="no-tip" onPointerMove={look} onPointerDown={look} onPointerLeave={() => setTip(null)} role="img" aria-label={`${rows.length} ${who} matches, ${s.flips} of them change result without his goals`} />
+      <canvas ref={cv} className="no-tip" onPointerMove={look} onPointerDown={look} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setTip(null) }} role="img" aria-label={`${rows.length} ${who} matches, ${s.flips} of them change result without his goals`} />
       <p className="wall-tip">{tip ? `${teams(who)[tip[2]]} ${tip[5]}-${tip[6]} ${tip[3]}, ${fmtDate(tip[0])}` : ' '}</p>
     </figure>
   )
