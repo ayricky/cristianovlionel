@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
-import Lenis from 'lenis'
-import { gsap, ScrollTrigger, calm } from './lib/motion'
 import { GoalField } from './lib/field'
+import { startScroll } from './lib/scroll'
 import { stage } from './lib/stage'
 import { COUNT, shotRows } from './lib/shapes'
 import { VideoHost } from './components/Video'
@@ -31,20 +30,13 @@ import { Numbers } from './components/Numbers'
 export function App() {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    const field = new GoalField(canvas.current!, COUNT.ronaldo, COUNT.messi, shotRows())
-    stage.attach(field)
-    let lenis: Lenis | null = null
-    let tick: ((t: number) => void) | null = null
-    if (!calm()) {
-      lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1 })
-      lenis.on('scroll', ScrollTrigger.update)
-      tick = (t) => lenis!.raf(t * 1000)
-      gsap.ticker.add(tick)
-      gsap.ticker.lagSmoothing(0)
-    }
-    const fonts = document.fonts
-    fonts.ready.then(() => ScrollTrigger.refresh())
-    return () => { if (tick) gsap.ticker.remove(tick); lenis?.destroy(); field.dispose() }
+    let field: GoalField | null = null
+    try {
+      field = new GoalField(canvas.current!, COUNT.ronaldo, COUNT.messi, shotRows())
+      stage.attach(field)
+    } catch { /* No WebGL here. The page reads without the lights. */ }
+    const stopScroll = startScroll()
+    return () => { stopScroll(); field?.dispose() }
   }, [])
   return (
     <>

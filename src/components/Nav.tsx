@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ScrollTrigger } from '../lib/motion'
+import { halt } from '../lib/scroll'
 import { sound } from '../lib/sound'
 
 const ITEMS = [['case', 'The case'], ['wall', 'Results'], ['cabinet', 'Trophies'], ['nights', 'Big games'], ['film', 'The goals'], ['clutch', 'Clutch'], ['padding', 'Stat padding'], ['gaps', 'The gaps'], ['feet', 'Feet and head'], ['map', 'The pitch'], ['ages', 'Longevity'], ['country', 'Country'], ['cross', 'Cross-exam'], ['verdict', 'Verdict'], ['numbers', 'Every number'], ['method', 'Method']] as const
@@ -16,11 +17,11 @@ export function Nav() {
     const clock = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { setMinute(Math.round(s.progress * 90)); setPast(s.scroll() > innerHeight * 0.7) } })
     return () => { sts.forEach((s) => s.kill()); clock.kill() }
   }, [])
-  const jump = (id: string) => { setOpen(false); document.getElementById(id)?.scrollIntoView() }
+  const jump = (id: string) => { setOpen(false); halt(); document.getElementById(id)?.scrollIntoView() }
   const label = ITEMS.find((x) => x[0] === on)?.[1] ?? 'Chapters'
   return (
     <>
-      <nav className="rail" aria-label="Chapters">
+      <nav className="rail" aria-label="Chapters" onClick={halt}>
         <a href="#top" className="mark" aria-label="Back to top">{minute}'</a>
         <ol>{ITEMS.map(([id, l]) => <li key={id}><a href={`#${id}`} className={on === id ? 'on' : ''}><span>{l}</span></a></li>)}</ol>
       </nav>
