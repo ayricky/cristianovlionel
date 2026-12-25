@@ -1,5 +1,5 @@
 """Second-pass stats: shot map, comebacks, combinations, opposition strength, range. Used by build.py."""
-import collections, csv, datetime as dt, json, math, pathlib
+import collections, datetime as dt, json, math, pathlib
 from load import RAW
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -123,10 +123,18 @@ def advanced(p, ms):
     return dict(per90=per90, penWon=career_row('detailed-stats_penalties-won.json', cap, 'penWon'), fkAttempts=career_row('detailed-stats_free-kicks.json', cap, 'freeKickAttempts'),
                 ucl=dict(goals=sum(m['goals'] for m in u), assists=sum(m['assists'] for m in u), koAssists=sum(m['assists'] for m in ko), koGoals=sum(m['goals'] for m in ko)))
 
+# One keeper under several spellings, and two goals logged against the manager instead of the keeper.
+KEEPER = {
+    'Mshari Sanyoor': 'Meshary Sanyor', 'Munir': 'Munir Mohamedi', 'Monir El Kajoui': 'Munir Mohamedi',
+    "Martin O'Neill": 'Scott Carson', 'Gary Megson': 'Ali Al-Habsi',
+}
+
+def keepers(p, ms):
+    rows = json.load(open(RAW.parent / 'mvr2' / f'all-time-stats_goalkeepers-{p}-scored-against-most.json'))['result']['pageContext']['items']
+    assert len(rows) == sum(m['goals'] for m in ms) and all(r['opponentGoalkeeper'] for r in rows)
+    return {KEEPER.get(r['opponentGoalkeeper'], r['opponentGoalkeeper']) for r in rows}
+
 def reach(p, ms):
-    rows = list(csv.DictReader(open(RAW.parent / 'goals_master_batestguy.csv')))
-    name = {'ronaldo': 'C. Ronaldo', 'messi': 'Lionel Messi'}[p]
-    keepers = {r['Goalkeeper'] for r in rows if r['Player'] == name and r['Goalkeeper']}
     ven = {h: dict(apps=sum(m['homeAway'] == h for m in ms), goals=sum(m['goals'] for m in ms if m['homeAway'] == h)) for h in 'HAN'}
     sea, yr = collections.Counter(), collections.Counter()
     for m in ms:
@@ -137,7 +145,7 @@ def reach(p, ms):
     for m in ms:
         c = c + 1 if m['goals'] else 0
         best = max(best, c)
-    return dict(opponents=len({m['opponent'] for m in ms}), scoredAgainst=len({m['opponent'] for m in ms if m['goals']}), comps=len({m['competition'] for m in ms if m['goals']}), keepers=len(keepers), venue=ven,
+    return dict(opponents=len({m['opponent'] for m in ms}), scoredAgainst=len({m['opponent'] for m in ms if m['goals']}), comps=len({m['competition'] for m in ms if m['goals']}), keepers=len(keepers(p, ms)), venue=ven,
                 club30=sum(v >= 30 for v in sea.values()), club50=sum(v >= 50 for v in sea.values()), year40=sum(v >= 40 for v in yr.values()), year30=sum(v >= 30 for v in yr.values()), streak=best,
                 years=[[k, yr[k]] for k in sorted(yr)])
 
