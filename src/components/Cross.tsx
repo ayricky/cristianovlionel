@@ -29,7 +29,7 @@ export function Cross() {
       <div className="vs-table">
         <Versus label="Penalties scored" r={r.totals.pens} m={m.totals.pens} />
         <Versus label="Goals v nations outside FIFA's top 100" r="34" m="14" />
-        <Versus label="Goals in Saudi Arabia v the USA" r={r.burden['Al Nassr'].goals} m={m.burden['Inter Miami'].goals} />
+        <Versus label="Goals for Al Nassr v Inter Miami" r={r.burden['Al Nassr'].goals} m={m.burden['Inter Miami'].goals} />
       </div>
       <div className="models rise">
         <div>
