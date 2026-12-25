@@ -123,16 +123,24 @@ def advanced(p, ms):
     return dict(per90=per90, penWon=career_row('detailed-stats_penalties-won.json', cap, 'penWon'), fkAttempts=career_row('detailed-stats_free-kicks.json', cap, 'freeKickAttempts'),
                 ucl=dict(goals=sum(m['goals'] for m in u), assists=sum(m['assists'] for m in u), koAssists=sum(m['assists'] for m in ko), koGoals=sum(m['goals'] for m in ko)))
 
-# One keeper under several spellings, and goals logged against a manager or Ronaldo's own team-mate instead of the keeper.
-KEEPER = {
-    'Mshari Sanyoor': 'Meshary Sanyor', 'Munir': 'Munir Mohamedi', 'Monir El Kajoui': 'Munir Mohamedi',
-    "Martin O'Neill": 'Scott Carson', 'Gary Megson': 'Ali Al-Habsi', 'Jerzy Dudek': 'Esteban', 'Raghid Najjar': 'Jacob Rinne',
+# One keeper under several spellings.
+KEEPER = {'Mshari Sanyoor': 'Meshary Sanyor', 'Munir': 'Munir Mohamedi', 'Monir El Kajoui': 'Munir Mohamedi'}
+# Ronaldo goals logged against a manager, a team-mate or a keeper who had gone off: (date, minute) -> the keeper beaten.
+# Checked with goals_master_batestguy.csv and match reports. Its other differences don't change the count.
+KEEPER_FIX = {
+    ('2006-12-09', '84'): 'Andreas Isaksson', ('2008-01-05', '81'): 'Scott Carson', ('2008-02-23', '56'): 'Steve Harper',
+    ('2008-03-19', '08'): 'Ali Al-Habsi', ('2008-03-19', '19'): 'Ali Al-Habsi', ('2010-10-08', '85'): 'Anders Lindegaard',
+    ('2011-05-21', '04'): 'Esteban', ('2011-05-21', '76'): 'Esteban', ('2012-05-05', '81'): 'Júlio César (Granada)',
+    ('2014-03-05', '83'): "Guy N'dy Assembé", ('2018-12-15', '70'): 'Salvador Ichazo', ('2024-02-17', '17'): 'Jacob Rinne',
 }
 
 def keepers(p, ms):
     rows = json.load(open(RAW.parent / 'mvr2' / f'all-time-stats_goalkeepers-{p}-scored-against-most.json'))['result']['pageContext']['items']
     assert len(rows) == sum(m['goals'] for m in ms) and all(r['opponentGoalkeeper'] for r in rows)
-    return {KEEPER.get(r['opponentGoalkeeper'], r['opponentGoalkeeper']) for r in rows}
+    fix = dict(KEEPER_FIX) if p == 'ronaldo' else {}
+    names = {fix.pop((f"{r['year']}-{r['month']}-{r['day']}", r['goalTime']), KEEPER.get(r['opponentGoalkeeper'], r['opponentGoalkeeper'])) for r in rows}
+    assert not fix, fix
+    return names
 
 def reach(p, ms):
     ven = {h: dict(apps=sum(m['homeAway'] == h for m in ms), goals=sum(m['goals'] for m in ms if m['homeAway'] == h)) for h in 'HAN'}
