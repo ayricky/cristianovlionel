@@ -8,7 +8,7 @@ npm run dev          # local site
 npm run build        # type-check and bundle to dist/
 npm run smoke        # check dist/ in headless Chromium (npx playwright install chromium)
 npm run data         # rebuild src/data/site.json from data/raw
-npm run check:data   # assert 58 headline numbers
+npm run check:data   # assert the headline numbers
 ```
 
 - `data/raw/mvr`: match logs from messivsronaldo.app, to 1 Nov 2026.
